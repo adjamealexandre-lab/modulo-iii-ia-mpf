@@ -1,0 +1,225 @@
+ <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Engenharia de Contexto | MPF</title>
+  <style>
+    :root{
+      --font:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+      --bg:#f6f7fb;--surface:#fff;--soft:#f3f6fa;--text:#18202f;--muted:#667085;--faint:#98a2b3;--border:#d9e0ea;--border-soft:#e7ebf1;
+      --blue:#2f6fed;--blue-dark:#2458bf;--green:#27824b;--green-dark:#1f6b3d;--gold:#c99700;--gold-soft:#fff7db;--red:#b42318;--red-soft:#fff1ef;--teal:#0e7490;--purple:#6941c6;
+      --radius-xl:24px;--radius-lg:18px;--shadow:0 18px 50px rgba(18,32,56,.08);--shadow-soft:0 8px 24px rgba(18,32,56,.06);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{font-family:var(--font);-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+    body{min-height:100vh;color:var(--text);background:radial-gradient(circle at top left,rgba(47,111,237,.13),transparent 34rem),radial-gradient(circle at 88% 8%,rgba(39,130,75,.10),transparent 32rem),linear-gradient(180deg,#fbfcff 0%,var(--bg) 100%)}
+    button{font:inherit;cursor:pointer}.app{width:min(1040px,100%);margin:0 auto;padding:28px 18px 56px}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes shimmer{0%{background-position:-220% 0}100%{background-position:220% 0}}
+    @keyframes pulse{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+    @keyframes selectRelevant{0%,14%,100%{box-shadow:var(--shadow-soft);transform:translateY(0)}22%,46%{box-shadow:0 0 0 4px rgba(39,130,75,.14),0 18px 38px rgba(39,130,75,.13);transform:translateY(-2px)}}
+    @keyframes selectNoise{0%,48%,100%{box-shadow:var(--shadow-soft);transform:translateY(0)}58%,80%{box-shadow:0 0 0 4px rgba(180,35,24,.12),0 18px 38px rgba(180,35,24,.11);transform:translateY(-2px)}}
+    @keyframes criteriaGlow{0%,14%,100%{border-color:var(--border-soft);background:#fff}22%,46%{border-color:rgba(39,130,75,.35);background:rgba(39,130,75,.06)}}
+    @keyframes criteriaGlowLate{0%,48%,100%{border-color:var(--border-soft);background:#fff}58%,80%{border-color:rgba(180,35,24,.22);background:rgba(180,35,24,.045)}}
+    @keyframes enterContext{0%,16%,100%{opacity:.45;transform:translateY(0)}24%,46%{opacity:1;transform:translateY(-2px)}}
+    @keyframes stayOut{0%,50%,100%{opacity:.45;transform:translateY(0)}60%,82%{opacity:1;transform:translateY(-2px)}}
+
+    .hero{position:relative;overflow:hidden;border-radius:var(--radius-xl);border:1px solid rgba(217,224,234,.8);background:rgba(255,255,255,.86);box-shadow:var(--shadow);padding:30px;margin-bottom:18px;backdrop-filter:blur(12px)}
+    .hero::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,transparent,var(--blue),var(--green),var(--gold),transparent);background-size:220% 100%;animation:shimmer 9s linear infinite}
+    .hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) .9fr;gap:22px;align-items:center}.hero-tag{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--border-soft);border-radius:999px;color:var(--muted);background:#fff;font-size:11px;font-weight:850;text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}.hero-tag::before{content:"";width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--green));animation:pulse 2.2s ease-in-out infinite}
+    h1{font-size:clamp(30px,5vw,48px);letter-spacing:-1.7px;line-height:1.03;font-weight:820;margin-bottom:12px}.hero-sub{max-width:650px;color:var(--muted);font-size:15.5px;line-height:1.75}.hero-mini{border:1px solid var(--border-soft);border-radius:var(--radius-lg);background:linear-gradient(145deg,#fff,#f7f9fd);padding:18px}.mini-title{font-size:12px;font-weight:850;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}.mini-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mini-card{padding:14px;border-radius:16px;border:1px solid var(--border-soft);background:#fff}.mini-k{font-size:12px;color:var(--muted);margin-bottom:7px}.mini-v{font-size:20px;font-weight:850;letter-spacing:-.6px}.mini-v.blue{color:var(--blue)}.mini-v.green{color:var(--green)}
+
+    .mpf-panel{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;margin:0 0 18px}.mpf-card{border:1px solid var(--border);border-radius:var(--radius-xl);background:rgba(255,255,255,.9);box-shadow:var(--shadow-soft);padding:20px}.mpf-kicker{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;padding:6px 11px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:11px;font-weight:850;letter-spacing:.08em;text-transform:uppercase}.mpf-kicker::before{content:"";width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--green))}.mpf-card h2,.mpf-card h3{letter-spacing:-.45px;line-height:1.18;margin-bottom:10px}.mpf-card h2{font-size:22px}.mpf-card h3{font-size:18px}.mpf-card p{color:var(--muted);font-size:14px;line-height:1.7}.mpf-use-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.mpf-use{border:1px solid var(--border-soft);border-radius:18px;background:#fff;padding:14px}.mpf-use-num{width:27px;height:27px;border-radius:10px;display:grid;place-items:center;margin-bottom:9px;background:linear-gradient(135deg,rgba(47,111,237,.12),rgba(39,130,75,.12));font-size:12px;font-weight:900}.mpf-use strong{display:block;font-size:13px;line-height:1.35;margin-bottom:5px}.mpf-use span{display:block;color:var(--muted);font-size:12px;line-height:1.55}.mpf-goals{display:flex;flex-direction:column;gap:9px;margin-top:12px}.mpf-goal{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border:1px solid var(--border-soft);border-radius:16px;background:#fff;color:var(--muted);font-size:13px;line-height:1.55}.mpf-goal::before{content:"✓";width:22px;height:22px;flex:0 0 22px;border-radius:50%;display:grid;place-items:center;background:rgba(39,130,75,.12);color:var(--green);font-weight:900;font-size:12px}
+
+    .tabs-wrap{position:sticky;top:10px;z-index:5;display:flex;gap:4px;padding:5px;border:1px solid var(--border);border-radius:18px;background:rgba(255,255,255,.86);box-shadow:0 8px 22px rgba(18,32,56,.06);backdrop-filter:blur(14px);margin-bottom:22px}.tab-indicator{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/3);border-radius:13px;background:#fff;box-shadow:0 4px 14px rgba(18,32,56,.08),inset 0 0 0 1px var(--border-soft);transition:transform .42s cubic-bezier(.34,1.56,.64,1);z-index:0}.tabs-wrap[data-active="0"] .tab-indicator{transform:translateX(0)}.tabs-wrap[data-active="1"] .tab-indicator{transform:translateX(100%)}.tabs-wrap[data-active="2"] .tab-indicator{transform:translateX(200%)}.tab-btn{position:relative;z-index:1;flex:1;border:0;background:transparent;border-radius:13px;padding:12px 8px;color:var(--muted);font-size:13.5px;font-weight:750;transition:color .2s}.tab-btn.active{color:var(--text)}.tab-content{display:none}.tab-content.active{display:block;animation:fadeUp .38s ease both}.section-title{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:8px 0 13px}.section-title h2{font-size:18px;letter-spacing:-.35px;line-height:1.2}.section-title .num{font-size:12px;color:var(--faint);font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+
+    .anim-panel{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:28px;background:rgba(255,255,255,.92);box-shadow:var(--shadow);padding:22px;margin-bottom:20px}.anim-panel::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,transparent,var(--blue),var(--green),var(--gold),transparent);background-size:220% 100%;animation:shimmer 9s linear infinite}.anim-head{text-align:center;margin-bottom:16px}.anim-kicker{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:11px;font-weight:850;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}.anim-kicker::before{content:"";width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--green))}.anim-head h2{font-size:clamp(24px,3vw,34px);line-height:1.15;letter-spacing:-.9px;margin-bottom:8px;font-weight:820}.anim-head p{color:var(--muted);font-size:14.5px;line-height:1.7;max-width:840px;margin:0 auto}
+
+    .context-stage{position:relative;min-height:520px;border:1px solid var(--border-soft);border-radius:24px;background:linear-gradient(180deg,#f9fbff,#f1f4f9);overflow:hidden;padding:24px}.stage-grid{height:390px;display:grid;grid-template-columns:1fr .92fr 1fr;gap:18px;align-items:stretch}.stage-col{position:relative;border:1px solid var(--border-soft);border-radius:22px;background:rgba(255,255,255,.58);padding:42px 18px 18px}.stage-label{position:absolute;top:15px;left:18px;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}.doc-list{display:grid;gap:10px}.doc{position:relative;padding:13px 14px;border:1px solid var(--border);border-radius:16px;background:#fff;box-shadow:var(--shadow-soft);font-size:12.5px;color:var(--muted);line-height:1.42}.doc strong{display:block;color:var(--text);font-size:13px;margin-bottom:3px}.doc.relevant{background:rgba(39,130,75,.06);border-color:rgba(39,130,75,.24)}.doc.noise{background:var(--red-soft);border-color:rgba(180,35,24,.16)}.doc.relevant.active{animation:selectRelevant 7s ease-in-out infinite}.doc.noise.active{animation:selectNoise 7s ease-in-out infinite}.filter-card{height:100%;display:flex;flex-direction:column;justify-content:space-between;text-align:center}.filter-card h3{font-size:17px;line-height:1.3;margin:8px 0 8px}.filter-card p{font-size:12.5px;line-height:1.62;color:var(--muted);margin-bottom:12px}.criteria{display:grid;gap:10px}.criterion{padding:10px 12px;border-radius:14px;background:#fff;border:1px solid var(--border-soft);font-size:12px;font-weight:850;color:var(--text);text-align:left}.criterion::before{content:"✓";color:var(--green);margin-right:7px}.criterion.c1{animation:criteriaGlow 7s ease-in-out infinite}.criterion.c2{animation:criteriaGlow 7s ease-in-out infinite;animation-delay:.18s}.criterion.c3{animation:criteriaGlowLate 7s ease-in-out infinite}.destination{display:grid;gap:12px}.dest-card{border:1px solid var(--border);border-radius:18px;background:#fff;box-shadow:var(--shadow-soft);overflow:hidden;opacity:.55}.dest-card.in{border-color:rgba(39,130,75,.26);border-top:4px solid var(--green);animation:enterContext 7s ease-in-out infinite}.dest-card.out{border-color:rgba(180,35,24,.18);border-top:4px solid var(--red);animation:stayOut 7s ease-in-out infinite}.dest-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border-soft)}.dest-head strong{font-size:13px}.tag{padding:4px 9px;border-radius:999px;font-size:10px;font-weight:900;text-transform:uppercase}.tag.green{background:rgba(39,130,75,.10);color:var(--green-dark)}.tag.red{background:var(--red-soft);color:var(--red)}.dest-body{padding:13px 14px;color:var(--muted);font-size:12.5px;line-height:1.55}.dest-body div{display:flex;gap:7px;align-items:flex-start;margin-bottom:7px}.dest-body div::before{content:"✓";color:var(--green);font-weight:900}.dest-card.out .dest-body div::before{content:"×";color:var(--red)}.lesson{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(660px,calc(100% - 48px));border:1px solid rgba(47,111,237,.18);border-radius:18px;background:rgba(255,255,255,.92);box-shadow:var(--shadow-soft);padding:13px 16px;text-align:center;color:var(--muted);font-size:14px;line-height:1.6}.lesson strong{color:var(--text)}
+
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}.info-card{border:1px solid var(--border);border-radius:var(--radius-lg);background:#fff;box-shadow:var(--shadow-soft);padding:17px}.info-card .ico{width:31px;height:31px;border-radius:12px;display:grid;place-items:center;margin-bottom:11px;background:linear-gradient(135deg,rgba(47,111,237,.12),rgba(39,130,75,.12));font-weight:900}.info-card h3{font-size:15px;letter-spacing:-.2px;line-height:1.35;margin-bottom:7px}.info-card p{font-size:13px;color:var(--muted);line-height:1.65}.key-phrase{position:relative;overflow:hidden;text-align:center;padding:19px 20px;margin:4px 0 22px;border-radius:var(--radius-xl);border:1px solid var(--border);background:linear-gradient(135deg,rgba(47,111,237,.08),rgba(39,130,75,.08));font-size:18px;font-weight:750;letter-spacing:-.35px;line-height:1.45}.key-phrase span{display:block;margin-top:6px;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
+    .compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}.compare-card{border:1px solid var(--border);border-radius:var(--radius-xl);background:#fff;box-shadow:var(--shadow-soft);overflow:hidden}.compare-card.g{border-top:4px solid var(--blue)}.compare-card.n{border-top:4px solid var(--green)}.compare-body{padding:18px}.compare-tag{display:inline-flex;margin-bottom:10px;padding:5px 10px;border-radius:999px;background:var(--soft);font-size:10.5px;font-weight:850;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}.compare-card h3{font-size:18px;letter-spacing:-.35px;margin-bottom:8px}.compare-card p{font-size:13.5px;color:var(--muted);line-height:1.7}.list{display:grid;gap:8px;margin-top:12px}.list div{padding:10px 11px;border:1px solid var(--border-soft);background:#fbfcff;border-radius:14px;color:var(--muted);font-size:13px;line-height:1.5}.list strong{color:var(--text)}
+    .decision{border:1px solid var(--border);border-radius:var(--radius-xl);background:#fff;box-shadow:var(--shadow-soft);overflow:hidden;margin-bottom:22px}.decision-row{display:grid;grid-template-columns:1.2fr .8fr}.decision-row:not(:last-child){border-bottom:1px solid var(--border-soft)}.decision-cell{padding:14px 16px;font-size:13.5px;color:var(--muted);line-height:1.5}.decision-cell:not(:last-child){border-right:1px solid var(--border-soft)}.decision-cell.hd{background:#f8fafc;color:var(--text);font-weight:850}.tool{display:inline-flex;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:850}.tool.g{background:rgba(47,111,237,.10);color:var(--blue-dark)}.tool.n{background:rgba(39,130,75,.11);color:var(--green-dark)}
+    .check-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}.check-card{border:1px solid var(--border);border-radius:var(--radius-lg);background:#fff;box-shadow:var(--shadow-soft);padding:17px}.check-card h3{font-size:16px;margin-bottom:8px}.check-card p{color:var(--muted);font-size:13px;line-height:1.65}.check-card.good{border-top:4px solid var(--green)}.check-card.warn{border-top:4px solid var(--gold)}.check-card.bad{border-top:4px solid var(--red)}
+    .source-table{border:1px solid var(--border);border-radius:var(--radius-xl);overflow:hidden;background:#fff;box-shadow:var(--shadow-soft);margin-bottom:20px}.source-row{display:grid;grid-template-columns:1fr 1.2fr 1.2fr}.source-row:not(:last-child){border-bottom:1px solid var(--border-soft)}.source-cell{padding:13px 14px;font-size:13px;line-height:1.5;color:var(--muted)}.source-cell:not(:last-child){border-right:1px solid var(--border-soft)}.source-cell.hd{background:#f8fafc;color:var(--text);font-weight:850}.source-cell.yes{background:rgba(39,130,75,.045)}.source-cell.no{background:rgba(180,35,24,.045)}.note{border:1px dashed #cfd7e4;background:rgba(255,255,255,.72);border-radius:18px;padding:15px 16px;color:var(--muted);font-size:13.5px;line-height:1.7;margin-bottom:18px}.note strong{color:var(--text)}
+
+    @media(max-width:900px){.hero-grid,.mpf-panel,.compare,.cards,.check-grid{grid-template-columns:1fr}.mpf-use-grid{grid-template-columns:1fr}.context-stage{min-height:1040px;padding:18px}.stage-grid{height:auto;grid-template-columns:1fr;gap:14px}.stage-col{min-height:auto;padding-top:42px}.lesson{bottom:18px}.stage-grid{padding-bottom:92px}.source-row,.decision-row{grid-template-columns:1fr}.source-cell:not(:last-child),.decision-cell:not(:last-child){border-right:0;border-bottom:1px solid var(--border-soft)}}
+    @media(max-width:620px){.app{padding:16px 12px 42px}.hero{padding:22px 18px}.tabs-wrap{top:6px}.tab-btn{font-size:12px;padding:10px 5px}.mini-row{grid-template-columns:1fr}.key-phrase{font-size:16px}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-tag">MPF · InovLab PRSP · Módulo III/III</div>
+          <h1 id="page-title">Engenharia de Contexto</h1>
+          <p class="hero-sub">Material de apoio para membros e servidores compreenderem como selecionar, organizar e fornecer fontes aos modelos de IA, evitando ruído documental e aumentando a precisão das respostas.</p>
+        </div>
+        <aside class="hero-mini">
+          <div class="mini-title">Ideia central</div>
+          <div class="mini-row">
+            <div class="mini-card"><div class="mini-k">Contexto excessivo</div><div class="mini-v blue">dilui</div></div>
+            <div class="mini-card"><div class="mini-k">Contexto relevante</div><div class="mini-v green">orienta</div></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="mpf-panel">
+      <article class="mpf-card">
+        <div class="mpf-kicker">Aplicação institucional</div>
+        <h2>Como usar este material</h2>
+        <p>Use este guia para decidir quais documentos entram no Gemini ou no NotebookLM, quando o contexto deve ser pontual ou persistente e como recortar material antes de pedir uma resposta à IA.</p>
+        <div class="mpf-use-grid">
+          <div class="mpf-use"><div class="mpf-use-num">1</div><strong>Escolha a ferramenta</strong><span>Gemini para contexto pontual; NotebookLM para cadernos recorrentes.</span></div>
+          <div class="mpf-use"><div class="mpf-use-num">2</div><strong>Recorte as fontes</strong><span>Selecione apenas o que é necessário e suficiente.</span></div>
+          <div class="mpf-use"><div class="mpf-use-num">3</div><strong>Confira a resposta</strong><span>Verifique se a IA se manteve nas fontes relevantes.</span></div>
+        </div>
+      </article>
+      <article class="mpf-card">
+        <div class="mpf-kicker">Objetivos de aprendizagem</div>
+        <h3>Ao final, você deve conseguir:</h3>
+        <div class="mpf-goals">
+          <div class="mpf-goal">Distinguir contexto pontual, no Gemini, de contexto estruturado, no NotebookLM.</div>
+          <div class="mpf-goal">Aplicar os critérios de relevância, suficiência e coerência.</div>
+          <div class="mpf-goal">Evitar o erro de carregar autos ou documentos inteiros sem curadoria.</div>
+          <div class="mpf-goal">Montar cadernos e conjuntos de fontes com finalidade clara.</div>
+        </div>
+      </article>
+    </section>
+
+    <nav class="tabs-wrap" data-active="0" aria-label="Navegação da página">
+      <div class="tab-indicator" aria-hidden="true"></div>
+      <button class="tab-btn active" type="button" onclick="setTab(0)">Como pensar</button>
+      <button class="tab-btn" type="button" onclick="setTab(1)">Ferramentas e fontes</button>
+      <button class="tab-btn" type="button" onclick="setTab(2)">Curadoria na prática</button>
+    </nav>
+
+    <section class="tab-content active" id="t0">
+      <div class="section-title"><h2>O contexto determina a precisão</h2><span class="num">curadoria de fontes</span></div>
+      <article class="anim-panel">
+        <div class="anim-head">
+          <div class="anim-kicker">Metáfora central</div>
+          <h2>Do acúmulo de documentos ao contexto útil</h2>
+          <p>O modelo não precisa de todo o material possível. Precisa do material certo, recortado para a pergunta que será feita.</p>
+        </div>
+        <div class="context-stage">
+          <div class="stage-grid">
+            <section class="stage-col">
+              <div class="stage-label">Material bruto</div>
+              <div class="doc-list">
+                <div class="doc relevant active"><strong>Peça principal</strong>trecho necessário para a pergunta</div>
+                <div class="doc noise active"><strong>Ruído documental</strong>antecedentes que não respondem ao ponto</div>
+                <div class="doc relevant"><strong>Norma aplicável</strong>dispositivo diretamente relacionado</div>
+                <div class="doc noise"><strong>Material lateral</strong>conteúdo extenso sem utilidade imediata</div>
+              </div>
+            </section>
+            <section class="stage-col">
+              <div class="stage-label">Filtro de curadoria</div>
+              <div class="filter-card">
+                <div>
+                  <h3>Relevância · Suficiência · Coerência</h3>
+                  <p>O filtro não é depósito de documentos. É uma decisão humana sobre o que ajuda a responder à pergunta.</p>
+                </div>
+                <div class="criteria">
+                  <div class="criterion c1">A fonte responde ao ponto?</div>
+                  <div class="criterion c2">O trecho é suficiente?</div>
+                  <div class="criterion c3">Há ruído ou contradição?</div>
+                </div>
+              </div>
+            </section>
+            <section class="stage-col">
+              <div class="stage-label">Destino</div>
+              <div class="destination">
+                <div class="dest-card in">
+                  <div class="dest-head"><strong>Entra no contexto útil</strong><span class="tag green">usar</span></div>
+                  <div class="dest-body">
+                    <div>diretamente ligado à tarefa</div>
+                    <div>suficiente para compreensão</div>
+                    <div>ajuda a verificar a resposta</div>
+                  </div>
+                </div>
+                <div class="dest-card out">
+                  <div class="dest-head"><strong>Fica fora</strong><span class="tag red">excluir</span></div>
+                  <div class="dest-body">
+                    <div>não responde ao ponto</div>
+                    <div>aumenta ruído documental</div>
+                    <div>pode confundir o modelo</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+          <div class="lesson"><strong>Engenharia de contexto é recortar.</strong> O melhor contexto não é o mais completo: é o necessário e suficiente.</div>
+        </div>
+      </article>
+      <div class="key-phrase">GIGO, na chave da relevância: se entra ruído, sai resposta ruidosa.<span>A curadoria começa antes de chamar a IA.</span></div>
+      <div class="section-title"><h2>Três perguntas antes de subir uma fonte</h2><span class="num">checklist</span></div>
+      <div class="cards">
+        <article class="info-card"><div class="ico">1</div><h3>Relevância</h3><p>Esta passagem sustenta o ponto que vou trabalhar ou está apenas no mesmo documento?</p></article>
+        <article class="info-card"><div class="ico">2</div><h3>Suficiência</h3><p>O trecho se entende sozinho ou perde sentido sem o que vem antes e depois?</p></article>
+        <article class="info-card"><div class="ico">3</div><h3>Coerência</h3><p>Esse material convive sem contradição com o restante? Se houver divergência, qual fonte prevalece?</p></article>
+      </div>
+    </section>
+
+    <section class="tab-content" id="t1">
+      <div class="section-title"><h2>Fontes para Gemini e NotebookLM</h2><span class="num">modos de operar</span></div>
+      <div class="compare">
+        <article class="compare-card g"><div class="compare-body"><span class="compare-tag">Gemini</span><h3>Contexto livre e pontual</h3><p>Use quando a tarefa é localizada, com um ou poucos documentos. O material vale para aquela conversa e deve ser acompanhado de instrução expressa para o modelo se ater às fontes.</p><div class="list"><div><strong>Bom para:</strong> redação, síntese de documento curto, adaptação de linguagem.</div><div><strong>Cuidado:</strong> se não limitar, o modelo pode complementar com conhecimento próprio.</div></div></div></article>
+        <article class="compare-card n"><div class="compare-body"><span class="compare-tag">NotebookLM</span><h3>Contexto pensado e persistente</h3><p>Use quando o trabalho será recorrente sobre um conjunto de documentos. O caderno organiza fontes por tema ou caso e facilita respostas ancoradas e citáveis.</p><div class="list"><div><strong>Bom para:</strong> processos extensos, relatórios, acórdãos, normas e comparação de documentos.</div><div><strong>Cuidado:</strong> o caderno não deve virar depósito de tudo.</div></div></div></article>
+      </div>
+      <div class="section-title"><h2>Quando usar o quê</h2><span class="num">decisão rápida</span></div>
+      <div class="decision">
+        <div class="decision-row"><div class="decision-cell hd">Situação ou necessidade</div><div class="decision-cell hd">Ferramenta recomendada</div></div>
+        <div class="decision-row"><div class="decision-cell">Tarefa genérica, sem documento específico</div><div class="decision-cell"><span class="tool g">Gemini</span></div></div>
+        <div class="decision-row"><div class="decision-cell">Tarefa pontual com 1 ou 2 documentos</div><div class="decision-cell"><span class="tool g">Gemini com anexo</span></div></div>
+        <div class="decision-row"><div class="decision-cell">Consulta recorrente a múltiplos documentos</div><div class="decision-cell"><span class="tool n">NotebookLM</span></div></div>
+        <div class="decision-row"><div class="decision-cell">Resposta ancorada, citável e conferível</div><div class="decision-cell"><span class="tool n">NotebookLM</span></div></div>
+      </div>
+      <div class="note"><strong>Regra prática:</strong> o trabalho jurídico do MPF, quando depende de peças, documentos, normas, acórdãos ou relatórios, tende a ser trabalho com fontes. Nesses casos, a qualidade da curadoria é parte da qualidade da resposta.</div>
+    </section>
+
+    <section class="tab-content" id="t2">
+      <div class="section-title"><h2>Como montar bom contexto</h2><span class="num">prática institucional</span></div>
+      <div class="check-grid">
+        <article class="check-card good"><h3>O que subir</h3><p>PDFs de boa qualidade textual, documentos relevantes ao tema, fontes confiáveis, peças processuais, acórdãos, normas, relatórios e trechos doutrinários necessários.</p></article>
+        <article class="check-card bad"><h3>O que evitar</h3><p>Autos inteiros sem recorte, imagens escaneadas de baixa qualidade, documentos repetidos, material lateral e fontes que apenas aumentam volume.</p></article>
+        <article class="check-card warn"><h3>Como organizar</h3><p>Um caderno por tema, caso ou aplicação; nomes descritivos; fontes separadas por finalidade; sem transformar o caderno em depósito geral.</p></article>
+      </div>
+      <div class="section-title"><h2>Cada subtarefa, suas próprias fontes</h2><span class="num">matriz de recorte</span></div>
+      <div class="source-table">
+        <div class="source-row"><div class="source-cell hd">Subtarefa</div><div class="source-cell hd">Fontes necessárias</div><div class="source-cell hd">Fontes que não entram</div></div>
+        <div class="source-row"><div class="source-cell">Tipicidade</div><div class="source-cell yes">Trecho do inquérito + art. 334 do CP</div><div class="source-cell no">Antecedentes, movimentos cartorários, documentos laterais</div></div>
+        <div class="source-row"><div class="source-cell">Capitulação</div><div class="source-cell yes">Conclusões das etapas anteriores e norma aplicável</div><div class="source-cell no">Inquérito inteiro sem recorte</div></div>
+        <div class="source-row"><div class="source-cell">Rol de testemunhas</div><div class="source-cell yes">Pessoas ouvidas e papel processual</div><div class="source-cell no">Texto penal, doutrina, laudos sem pertinência</div></div>
+      </div>
+      <div class="key-phrase">Saber o que excluir é parte do método.<span>A matriz de fontes não é formulário burocrático: é modo de pensar antes de chamar a IA.</span></div>
+    </section>
+  </main>
+
+  <script>
+    (function(){
+      'use strict';
+      function getTabs(){return{wrap:document.querySelector('.tabs-wrap'),buttons:Array.from(document.querySelectorAll('.tab-btn')),contents:Array.from(document.querySelectorAll('.tab-content'))};}
+      function setTab(tabIndex){
+        const index=Number(tabIndex);const{wrap,buttons,contents}=getTabs();
+        if(!wrap||!buttons.length||!contents.length)return false;
+        if(!Number.isInteger(index)||index<0||index>=contents.length)return false;
+        wrap.dataset.active=String(index);
+        buttons.forEach((button,i)=>{const active=i===index;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active));button.setAttribute('tabindex',active?'0':'-1');});
+        contents.forEach((content,i)=>{const active=i===index;content.classList.toggle('active',active);content.hidden=!active;});
+        return true;
+      }
+      function initialize(){
+        const{buttons,contents}=getTabs();
+        buttons.forEach((button,i)=>{button.id=`tab-${i}`;button.setAttribute('role','tab');button.setAttribute('aria-controls',`t${i}`);button.setAttribute('aria-selected',String(button.classList.contains('active')));});
+        contents.forEach((content,i)=>{content.setAttribute('role','tabpanel');content.setAttribute('aria-labelledby',`tab-${i}`);content.hidden=!content.classList.contains('active');});
+      }
+      window.setTab=setTab;
+      if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',initialize);}else{initialize();}
+    })();
+  </script>
+</body>
+</html>
